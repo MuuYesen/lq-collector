@@ -9,7 +9,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def test_locked_collector_is_a_single_vantage_only_closure():
-    deploy = REPO / "deploy/ctrader"
+    deploy = REPO / "deploy"
     lock = json.loads((deploy / "generic-source-lock.json").read_text())
     assert lock["version"] == 2
     sources = lock["sources"]

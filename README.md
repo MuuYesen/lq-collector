@@ -13,7 +13,7 @@ Standalone generic Nautilus observation Collector for LeafQuant Vantage (`leafqu
 Build the container image from a clean `main` checkout using the standard `Dockerfile.generic` and PyPI-locked wheels (`tl-store`, `nautilus-trader`, `websockets`):
 
 ```bash
-python3 deploy/ctrader/build_collector.py \
+python3 deploy/build_collector.py \
   --wheelhouse /path/to/wheelhouse \
   --tag ghcr.io/muuyesen/lq-collector:main
 ```

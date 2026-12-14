@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
-DEPLOY = REPO / "deploy/ctrader"
+DEPLOY = REPO / "deploy"
 
 
 def _module():

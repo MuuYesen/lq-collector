@@ -54,11 +54,11 @@
       "sha256": "835ccd93af3ceb4a7fa763410bcd1d80d6800214cf0f0adc04c4d3129e0eff16"
     },
     "leafquant_runtime/iam_ingress.py": {
-      "path": "deploy/ctrader/pinned/leafquant_runtime/iam_ingress.py",
+      "path": "deploy/pinned/leafquant_runtime/iam_ingress.py",
       "sha256": "5f84763a2baa1ed3c3e37a5eaf56a37bdbdacc04e94dc339edd39f8f027c501c"
     },
     "leafquant_runtime/host_collector_authorization.py": {
-      "path": "deploy/ctrader/pinned/leafquant_runtime/host_collector_authorization.py",
+      "path": "deploy/pinned/leafquant_runtime/host_collector_authorization.py",
       "sha256": "601e7ef68ac01f9723aa6e90cb61e1b0d8f743eee156fcdcd4c4fa261217cc64"
     },
     "schema/collector-manifest.v3.schema.json": {

@@ -8,18 +8,18 @@
 
 ## 1. 交付门禁（源码）
 
-在 **lq-vantage `main` 干净提交**上更新 `deploy/ctrader/generic-source-lock.json` 后构建。
+在 **lq-vantage `main` 干净提交**上更新 `deploy/generic-source-lock.json` 后构建。
 
 ```sh
 cd /path/to/lq-vantage
 export VANTAGE_REVISION="$(git rev-parse --short=8 HEAD)"
 
-python3 deploy/ctrader/build_collector.py \
+python3 deploy/build_collector.py \
   --refresh-wheels \
   --tag "leafquant/collector:main-$VANTAGE_REVISION"
 ```
 
-锁定的 wheel 自动写入 `~/.local/share/leafquant/wheelhouse/collector-cp313-linux-amd64`（见 `deploy/ctrader/README.md`）。**不要**再手工指向 `/tmp` 下的 wheel。
+锁定的 wheel 自动写入 `~/.local/share/leafquant/wheelhouse/collector-cp313-linux-amd64`（见 `deploy/README.md`）。**不要**再手工指向 `/tmp` 下的 wheel。
 
 ## 2. 镜像内回归（delivery 闸门 + 双通道 relay）
 
@@ -33,7 +33,7 @@ docker --context lq-winpc run --rm --entrypoint bash \
   -c 'pip install -q pytest && python -m pytest /work/tests/test_nautilus_session.py -q'
 ```
 
-期望：**6+ passed**（含双通道回执、relay 晚就绪、行情/账户中途断开恢复、history-mode off 的 ASCII wire 测试）。一键门禁：`deploy/ctrader/offline/winpc_full_stack.sh`（需 `COLLECTOR_IMAGE`；可选 `ACCEPT_ROOT`）。
+期望：**6+ passed**（含双通道回执、relay 晚就绪、行情/账户中途断开恢复、history-mode off 的 ASCII wire 测试）。一键门禁：`deploy/offline/winpc_full_stack.sh`（需 `COLLECTOR_IMAGE`；可选 `ACCEPT_ROOT`）。
 
 ## 3. 验收栈（参考 `/tmp/accept`）
 
