@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://leafquant.com/schema/history-request.v2.schema.json",
+  "title": "leafquant.history-request.v2",
+  "description": "Vantage -> Collector on-demand history command (existing command channel). Reply: frames carrying request_id, then one history_end.",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "kind",
+        "request_id",
+        "symbol",
+        "interval",
+        "end_utc_ns",
+        "before_utc_ns",
+        "limit"
+      ],
+      "properties": {
+        "schema": {
+          "const": "leafquant.history-request.v2"
+        },
+        "kind": {
+          "const": "bars"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,32}$"
+        },
+        "interval": {
+          "enum": [
+            "1s",
+            "1m",
+            "5m",
+            "15m",
+            "30m",
+            "1h",
+            "4h",
+            "1d"
+          ]
+        },
+        "end_utc_ns": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Newest bar open to return (inclusive); null = latest"
+        },
+        "before_utc_ns": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Page cursor: only bars opening strictly before this; null = none"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "kind",
+        "request_id",
+        "from_utc_ns",
+        "to_utc_ns",
+        "before_utc_ns",
+        "limit"
+      ],
+      "properties": {
+        "schema": {
+          "const": "leafquant.history-request.v2"
+        },
+        "kind": {
+          "const": "account_history"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "from_utc_ns": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "to_utc_ns": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "before_utc_ns": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      }
+    }
+  ]
+}

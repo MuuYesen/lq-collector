@@ -1,0 +1,17 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "session_calendar",
+ "symbol": "XAUUSD",
+ "timezone": "America/New_York",
+ "day_boundary_rule": "dst_aware_open",
+ "daily_open_utc_ns": "1765396800000000000",
+ "daily_close_utc_ns": "1765483200000000000",
+ "bar_anchor": "daily_open",
+ "trading_day": "2026-12-11",
+ "stream": "meta"
+}

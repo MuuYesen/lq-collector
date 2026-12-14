@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "accounts": [
+    {
+      "id": "example-account",
+      "adapter": "ctrader",
+      "broker": "EXAMPLE-BROKER",
+      "server": "EXAMPLE-DEMO-SERVER",
+      "endpoint": "wss://demo.ctraderapi.com:5036",
+      "environment": "demo",
+      "native_account": "123456",
+      "ctid_account": "987654",
+      "currency": "USD",
+      "deposit_asset_id": "16",
+      "credentials": "/run/leafquant-identities/example/provider.json",
+      "runtime": "/etc/leafquant/example-runtime.json",
+      "state": "/state/example-account",
+      "evidence": "/evidence/example-account",
+      "transport_ssm": "/run/leafquant-identities/example/transport-instance.json"
+    }
+  ],
+  "markets": [
+    {
+      "id": "example-feed",
+      "owner": "example-account",
+      "feed": "EXAMPLE-FIX-QUOTE",
+      "permission": "EXAMPLE-VERIFIED-PERMISSION",
+      "subscriptions": [
+        "BTCUSD"
+      ],
+      "time_semantics": "native-event-ns+adapter-init-ns+collector-received-ns",
+      "state": "/state/example-feed",
+      "evidence": "/evidence/example-feed",
+      "consumers": [
+        "example-account"
+      ]
+    }
+  ]
+}

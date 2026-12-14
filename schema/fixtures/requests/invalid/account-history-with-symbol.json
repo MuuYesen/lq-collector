@@ -1,0 +1,10 @@
+{
+  "schema": "leafquant.history-request.v2",
+  "kind": "account_history",
+  "request_id": "h1",
+  "symbol": "BTCUSD",
+  "from_utc_ns": "1",
+  "to_utc_ns": "2",
+  "before_utc_ns": null,
+  "limit": 200
+}

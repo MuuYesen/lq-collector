@@ -1,0 +1,31 @@
+# Canonical shared collector. Existing production is migrated only by reviewed release.
+name: leafquant-collector
+services:
+  collector:
+    image: ${COLLECTOR_IMAGE:?explicit reviewed collector image required}
+    container_name: lq-collector
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 0.75
+    pids_limit: 128
+    init: true
+    command:
+      - --configuration
+      - /etc/leafquant/collector-configuration-v3.json
+      - --configuration-sha256
+      - ${COLLECTOR_CONFIGURATION_SHA256:?derived same-strategy reference SHA required}
+      - --host-account-socket
+      - /run/leafquant-account-gate/view.sock
+      - --host-account-peer-uid
+      - ${COLLECTOR_HOST_PEER_UID:?trusted host gate uid required}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m,mode=1777
+    volumes:
+      - ${COLLECTOR_CONFIG_ROOT:?explicit configuration root required}:/etc/leafquant:ro
+      - ${COLLECTOR_STATE_ROOT:?explicit preserved state root required}:/state
+      - ${COLLECTOR_IDENTITY_ROOT:?explicit identity reference root required}:/run/leafquant-identities:ro
+      - ${COLLECTOR_STRATEGY_CONFIG_ROOT:?original strategy configuration root required}:/run/leafquant-strategy:ro
+      - ${COLLECTOR_HOST_GATE_ROOT:?existing trusted gate socket directory required}:/run/leafquant-account-gate:ro
+    stop_grace_period: 50s

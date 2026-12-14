@@ -1,0 +1,10 @@
+{
+  "schema": "leafquant.history-request.v2",
+  "kind": "bars",
+  "request_id": "r1",
+  "symbol": "BTCUSD",
+  "interval": "1m",
+  "end_utc_ns": null,
+  "before_utc_ns": "1765499940000000000",
+  "limit": 5000
+}

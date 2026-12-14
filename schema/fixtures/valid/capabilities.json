@@ -1,0 +1,28 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "capabilities",
+ "capabilities": {
+  "quotes": true,
+  "depth": false,
+  "account": true,
+  "history": true,
+  "orders": false,
+  "deals": false,
+  "bars_native": true,
+  "sessions": true
+ },
+ "symbols": [
+  "BTCUSD",
+  "XAUUSD"
+ ],
+ "volume_unit": "lots",
+ "unavailable": {
+  "depth": "broker provides no depth"
+ },
+ "stream": "meta"
+}

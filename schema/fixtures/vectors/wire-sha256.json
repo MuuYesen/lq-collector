@@ -1,0 +1,27 @@
+{
+ "frame": {
+  "schema": "leafquant.market-view.v2",
+  "binding_id": "bind-1",
+  "role": "market",
+  "source_session": "s1",
+  "sequence": "7",
+  "received_ns": "1765500000000000000",
+  "kind": "quote",
+  "symbol": "BTCUSD",
+  "bid": "97000.10",
+  "ask": "97001.20",
+  "source_utc_ns": "1765499999900000000",
+  "decision_ready": true,
+  "delivery": {
+   "archive_binding_id": "arch-1",
+   "account_identity": "MT5:demo:ICMarketsSC-Demo:1",
+   "symbol": "BTCUSD",
+   "stream": "mt5-quote",
+   "ordinal": 12,
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "stream": "quote"
+ },
+ "canonical": "{\"ask\":\"97001.20\",\"bid\":\"97000.10\",\"binding_id\":\"bind-1\",\"decision_ready\":true,\"delivery\":{\"account_identity\":\"MT5:demo:ICMarketsSC-Demo:1\",\"archive_binding_id\":\"arch-1\",\"id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"ordinal\":12,\"stream\":\"mt5-quote\",\"symbol\":\"BTCUSD\"},\"kind\":\"quote\",\"received_ns\":\"1765500000000000000\",\"role\":\"market\",\"schema\":\"leafquant.market-view.v2\",\"sequence\":\"7\",\"source_session\":\"s1\",\"source_utc_ns\":\"1765499999900000000\",\"stream\":\"quote\",\"symbol\":\"BTCUSD\"}",
+ "wire_sha256": "944bb25edda69b2663b163140d3d5af8f625237eecff1e603776466c38a74ceb"
+}

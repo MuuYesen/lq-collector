@@ -1,0 +1,15 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "history_end",
+ "request_id": "r2",
+ "status": "unsupported",
+ "reason": "none",
+ "complete": true,
+ "next_before_utc_ns": null,
+ "stream": "history"
+}

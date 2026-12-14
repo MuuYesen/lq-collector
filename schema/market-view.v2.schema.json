@@ -1,0 +1,1374 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://leafquant.com/schema/market-view.v2.schema.json",
+  "title": "leafquant.market-view.v2",
+  "description": "Collector -> Vantage broker-neutral frame. Field semantics: docs/market-view-v2.md",
+  "type": "object",
+  "required": [
+    "schema",
+    "binding_id",
+    "role",
+    "kind",
+    "stream",
+    "source_session",
+    "sequence",
+    "received_ns"
+  ],
+  "properties": {
+    "schema": {
+      "const": "leafquant.market-view.v2"
+    },
+    "binding_id": {
+      "$ref": "#/definitions/id"
+    },
+    "role": {
+      "enum": [
+        "market",
+        "account"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "capabilities",
+        "quote",
+        "depth",
+        "bar",
+        "session_calendar",
+        "account_snapshot",
+        "account_history_page",
+        "gap",
+        "disconnected",
+        "history_end"
+      ]
+    },
+    "source_session": {
+      "$ref": "#/definitions/id"
+    },
+    "sequence": {
+      "$ref": "#/definitions/uint"
+    },
+    "received_ns": {
+      "$ref": "#/definitions/uint"
+    },
+    "delivery": {
+      "$ref": "#/definitions/delivery"
+    },
+    "stream": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9:._-]{0,63}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "quote",
+              "depth",
+              "session_calendar"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "market"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "account_snapshot",
+              "account_history_page"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "account"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "capabilities"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/capabilities_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "quote"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/quote_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "depth"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/depth_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "bar"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/bar_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "session_calendar"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/session_calendar_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "account_snapshot"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/account_snapshot_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "gap"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/gap_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "disconnected"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/disconnected_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "history_end"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/history_end_frame"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "account_history_page"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/account_history_page_frame"
+      }
+    }
+  ],
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:#-]{1,128}$"
+    },
+    "uint": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]{1,20}(\\.[0-9]{1,16})?$"
+    },
+    "positive": {
+      "type": "string",
+      "pattern": "^(0\\.[0-9]{0,15}[1-9][0-9]*|[1-9][0-9]{0,19}(\\.[0-9]{1,16})?)$"
+    },
+    "symbol": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,32}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "missing": {
+      "description": "field name -> reason. A field listed here is null; nothing is filled with zero or an invented time.",
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/reason"
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "quotes",
+        "depth",
+        "account",
+        "history",
+        "orders",
+        "deals",
+        "bars_native",
+        "sessions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quotes": {
+          "type": "boolean"
+        },
+        "depth": {
+          "type": "boolean"
+        },
+        "account": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "orders": {
+          "type": "boolean"
+        },
+        "deals": {
+          "type": "boolean"
+        },
+        "bars_native": {
+          "type": "boolean"
+        },
+        "sessions": {
+          "type": "boolean"
+        }
+      }
+    },
+    "capabilities_frame": {
+      "required": [
+        "capabilities",
+        "symbols",
+        "volume_unit"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "market",
+            "account"
+          ]
+        },
+        "capabilities": {
+          "$ref": "#/definitions/capabilities"
+        },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/symbol"
+          }
+        },
+        "volume_unit": {
+          "enum": [
+            "lots",
+            "units",
+            "contracts"
+          ]
+        },
+        "unavailable": {
+          "$ref": "#/definitions/missing"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    },
+    "quote_frame": {
+      "required": [
+        "symbol",
+        "bid",
+        "ask",
+        "source_utc_ns",
+        "decision_ready"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "bid": {
+          "$ref": "#/definitions/positive"
+        },
+        "ask": {
+          "$ref": "#/definitions/positive"
+        },
+        "source_utc_ns": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_utc_missing": {
+          "$ref": "#/definitions/reason"
+        },
+        "decision_ready": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      },
+      "if": {
+        "properties": {
+          "source_utc_ns": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "source_utc_missing"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "source_utc_missing"
+          ]
+        }
+      }
+    },
+    "depth_level": {
+      "type": "object",
+      "required": [
+        "price",
+        "volume"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "price": {
+          "$ref": "#/definitions/positive"
+        },
+        "volume": {
+          "$ref": "#/definitions/positive"
+        }
+      }
+    },
+    "depth_frame": {
+      "required": [
+        "symbol",
+        "status",
+        "bids",
+        "asks"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "empty",
+            "stale",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "$ref": "#/definitions/reason"
+        },
+        "bids": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/depth_level"
+          }
+        },
+        "asks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/depth_level"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        },
+        "properties": {
+          "bids": {
+            "minItems": 1
+          },
+          "asks": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    "bar_frame": {
+      "required": [
+        "symbol",
+        "interval",
+        "open_utc_ns",
+        "o",
+        "h",
+        "l",
+        "c",
+        "volume",
+        "volume_kind",
+        "closed",
+        "trading_day"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "interval": {
+          "enum": [
+            "1s",
+            "1m",
+            "5m",
+            "15m",
+            "30m",
+            "1h",
+            "4h",
+            "1d"
+          ]
+        },
+        "open_utc_ns": {
+          "$ref": "#/definitions/uint"
+        },
+        "o": {
+          "$ref": "#/definitions/positive"
+        },
+        "h": {
+          "$ref": "#/definitions/positive"
+        },
+        "l": {
+          "$ref": "#/definitions/positive"
+        },
+        "c": {
+          "$ref": "#/definitions/positive"
+        },
+        "volume": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "volume_kind": {
+          "enum": [
+            "ticks",
+            "traded",
+            "none"
+          ]
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "trading_day": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    },
+    "session_calendar_frame": {
+      "required": [
+        "symbol",
+        "timezone",
+        "day_boundary_rule",
+        "daily_open_utc_ns",
+        "daily_close_utc_ns",
+        "bar_anchor",
+        "trading_day"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "timezone": {
+          "type": "string",
+          "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$|^UTC$"
+        },
+        "day_boundary_rule": {
+          "enum": [
+            "utc_midnight",
+            "fixed_offset_open",
+            "dst_aware_open"
+          ]
+        },
+        "daily_open_utc_ns": {
+          "$ref": "#/definitions/uint"
+        },
+        "daily_close_utc_ns": {
+          "$ref": "#/definitions/uint"
+        },
+        "bar_anchor": {
+          "enum": [
+            "epoch",
+            "daily_open"
+          ]
+        },
+        "trading_day": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": [
+        "position_id",
+        "symbol",
+        "side",
+        "volume",
+        "price_open",
+        "price_current",
+        "pnl",
+        "sl",
+        "tp",
+        "opened_utc_ns",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position_id": {
+          "$ref": "#/definitions/id"
+        },
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "side": {
+          "$ref": "#/definitions/side"
+        },
+        "volume": {
+          "$ref": "#/definitions/positive"
+        },
+        "price_open": {
+          "$ref": "#/definitions/positive"
+        },
+        "notional": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price_current": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pnl": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sl": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tp": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opened_utc_ns": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing": {
+          "$ref": "#/definitions/missing"
+        },
+        "contract_size": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_utc_ns": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "required": [
+        "order_id",
+        "symbol",
+        "side",
+        "type",
+        "volume",
+        "price",
+        "state",
+        "created_utc_ns",
+        "updated_utc_ns",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "order_id": {
+          "$ref": "#/definitions/id"
+        },
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "side": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "enum": [
+            "market",
+            "limit",
+            "stop",
+            "stop_limit",
+            "close_by"
+          ]
+        },
+        "volume": {
+          "$ref": "#/definitions/positive"
+        },
+        "price": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "partially_filled",
+            "filled",
+            "cancelled",
+            "rejected",
+            "expired"
+          ]
+        },
+        "created_utc_ns": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_utc_ns": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing": {
+          "$ref": "#/definitions/missing"
+        },
+        "volume_remaining": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sl": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tp": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "deal": {
+      "type": "object",
+      "required": [
+        "deal_id",
+        "order_id",
+        "position_id",
+        "symbol",
+        "side",
+        "volume",
+        "price",
+        "fee",
+        "pnl",
+        "utc_ns",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "deal_id": {
+          "$ref": "#/definitions/id"
+        },
+        "order_id": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position_id": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "side": {
+          "$ref": "#/definitions/side"
+        },
+        "volume": {
+          "$ref": "#/definitions/positive"
+        },
+        "price": {
+          "$ref": "#/definitions/positive"
+        },
+        "fee": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pnl": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "utc_ns": {
+          "$ref": "#/definitions/uint"
+        },
+        "missing": {
+          "$ref": "#/definitions/missing"
+        },
+        "entry": {
+          "enum": [
+            "in",
+            "out",
+            "inout",
+            "out_by"
+          ]
+        },
+        "commission": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "swap": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contract_size": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "account_snapshot_frame": {
+      "required": [
+        "account_ref",
+        "environment",
+        "currency",
+        "scope",
+        "observed_utc_ns",
+        "balance",
+        "equity",
+        "margin_used",
+        "margin_free",
+        "unrealized_pnl",
+        "leverage",
+        "positions",
+        "orders",
+        "deals",
+        "missing",
+        "order_history",
+        "coverage",
+        "more"
+      ],
+      "properties": {
+        "account_ref": {
+          "type": "string",
+          "pattern": "^acct-[a-f0-9]{32}$"
+        },
+        "environment": {
+          "enum": [
+            "demo",
+            "live"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scope": {
+          "enum": [
+            "wallet_positions",
+            "full"
+          ]
+        },
+        "observed_utc_ns": {
+          "$ref": "#/definitions/uint"
+        },
+        "balance": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "equity": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin_used": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin_free": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unrealized_pnl": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "leverage": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/positive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "positions": {
+          "type": "array",
+          "maxItems": 2048,
+          "items": {
+            "$ref": "#/definitions/position"
+          }
+        },
+        "orders": {
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 2048,
+              "items": {
+                "$ref": "#/definitions/order"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deals": {
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 4096,
+              "items": {
+                "$ref": "#/definitions/deal"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing": {
+          "$ref": "#/definitions/missing"
+        },
+        "order_history": {
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "$ref": "#/definitions/order"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_utc_ns",
+                "to_utc_ns"
+              ],
+              "properties": {
+                "from_utc_ns": {
+                  "$ref": "#/definitions/uint"
+                },
+                "to_utc_ns": {
+                  "$ref": "#/definitions/uint"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "more": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "orders": {
+              "type": "boolean"
+            },
+            "order_history": {
+              "type": "boolean"
+            },
+            "deals": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    },
+    "gap_frame": {
+      "required": [
+        "previous_session",
+        "missing_from",
+        "missing_to"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "previous_session": {
+          "$ref": "#/definitions/id"
+        },
+        "missing_from": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing_to": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    },
+    "disconnected_frame": {
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "$ref": "#/definitions/reason"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    },
+    "delivery": {
+      "description": "Durable-delivery identity for ACK/dedup (unchanged semantics). Present on frames sent through a durable outbox.",
+      "type": "object",
+      "required": [
+        "archive_binding_id",
+        "account_identity",
+        "symbol",
+        "stream",
+        "ordinal",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "archive_binding_id": {
+          "$ref": "#/definitions/id"
+        },
+        "account_identity": {
+          "$ref": "#/definitions/id"
+        },
+        "symbol": {
+          "$ref": "#/definitions/symbol"
+        },
+        "stream": {
+          "$ref": "#/definitions/id"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "history_end_frame": {
+      "required": [
+        "request_id",
+        "status",
+        "complete",
+        "next_before_utc_ns"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "empty",
+            "unsupported",
+            "error"
+          ]
+        },
+        "reason": {
+          "$ref": "#/definitions/reason"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "next_before_utc_ns": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/uint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "reason"
+        ],
+        "if": {
+          "properties": {
+            "status": {
+              "enum": [
+                "unsupported",
+                "error"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "complete": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "account_history_page_frame": {
+      "required": [
+        "request_id",
+        "orders",
+        "deals"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "orders": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/definitions/order"
+          }
+        },
+        "deals": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/definitions/deal"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(schema|binding_id|role|kind|stream|source_session|sequence|received_ns|delivery)$": {}
+      }
+    }
+  }
+}

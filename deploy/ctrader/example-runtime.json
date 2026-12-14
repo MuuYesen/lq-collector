@@ -1,0 +1,16 @@
+{
+  "account": {
+    "CTRADER_OPENAPI_TOKEN_ROLE": "follower",
+    "MONITOR_COLLECTOR_CONFIG": "/etc/leafquant/example-publication.json",
+    "ACCOUNT_RETENTION_RECEIPTS": "/evidence/example-account/archive-receipts",
+    "CFD_ACCOUNT_RETENTION_DRY_RUN": "1"
+  },
+  "market": {
+    "CTRADER_FIX_SENDER_COMP_ID": "EXAMPLE.123456",
+    "CTRADER_FIX_HOST": "example.invalid",
+    "CTRADER_FIX_SSL_PORT": "5211",
+    "CTRADER_FIX_TARGET_COMP_ID": "cServer",
+    "CTRADER_FIX_SENDER_SUB_ID": "QUOTE",
+    "LEAFQUANT_COLLECTOR_CONTRACTS": "[{\"name\": \"BTCUSD\", \"symbol_id\": 1, \"asset_class\": \"CRYPTOCURRENCY\", \"base_currency\": \"BTC\", \"quote_currency\": \"USD\", \"price_precision\": 2, \"quantity_precision\": 8, \"quantity_resolution\": \"0.00000001\", \"broker_min_quantity\": null, \"broker_max_quantity\": null, \"broker_quantity_step\": null, \"lot_size\": null, \"evidence_reference\": \"SYNTHETIC EXAMPLE ONLY; replace with verified broker SecurityList\"}]"
+  }
+}

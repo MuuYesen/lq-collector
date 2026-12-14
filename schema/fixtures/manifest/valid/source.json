@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "sources": [
+    {
+      "identity": "EXAMPLE:demo:1234",
+      "authority_id": "source-key",
+      "state": "/state/example",
+      "adapter": "demo",
+      "connection": {
+        "path": "/etc/leafquant/connection.json",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "binding": "bind-test",
+      "archive_binding": "archive-test",
+      "currency": "USD",
+      "environment": "demo",
+      "symbols": {
+        "ABC.DEMO": "ABC"
+      },
+      "roles": {
+        "market": {
+          "authorization": "authorize_collection",
+          "iam": {
+            "path": "/etc/leafquant/market.json",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "snapshot_history": false
+        }
+      },
+      "volume_divisors": {}
+    }
+  ]
+}

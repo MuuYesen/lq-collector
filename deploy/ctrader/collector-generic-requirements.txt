@@ -1,0 +1,3 @@
+# Locked CPython 3.13 Linux amd64 Collector dependencies.
+websockets==15.0.1 --hash=sha256:f7a866fbc1e97b5c617ee4116daaa09b722101d4a3c170c787450ba409f9736f
+nautilus-trader==2.0.0rc7 --hash=sha256:b3928f37d75d57508030a421dc762186ad1f9ffc5d5420d7daf1d2c6badb8044

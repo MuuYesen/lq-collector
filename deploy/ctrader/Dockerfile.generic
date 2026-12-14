@@ -1,0 +1,16 @@
+ARG COLLECTOR_PYTHON_IMAGE
+FROM ${COLLECTOR_PYTHON_IMAGE}
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MALLOC_ARENA_MAX=2 PYTHONPATH=/app
+RUN --network=none python -B -c "import importlib.util,pathlib,platform,sys; assert sys.version_info[:2]==(3,13) and sys.platform=='linux' and platform.machine()=='x86_64'; assert importlib.util.find_spec('nautilus_trader') is None; assert not pathlib.Path('/app').exists()"
+RUN --network=none --mount=type=bind,source=wheels,target=/opt/collector-wheels,readonly \
+    --mount=type=bind,source=requirements.txt,target=/opt/collector-requirements.txt,readonly \
+    python -m pip install --no-compile --no-index --only-binary=:all: --no-cache-dir --require-hashes --find-links=/opt/collector-wheels -r /opt/collector-requirements.txt \
+    && python -m pip check
+WORKDIR /app
+COPY app/ /app/
+COPY source-manifest.json /app/source-manifest.json
+RUN --network=none python -B -c "from tl_store.observation_adapters import build_observation_adapter" \
+    && python -B -m generic_collector.nautilus_application --help >/dev/null
+LABEL com.leafquant.collector="nautilus-market-view-v2"
+HEALTHCHECK NONE
+ENTRYPOINT ["python", "-B", "-m", "generic_collector.nautilus_application"]

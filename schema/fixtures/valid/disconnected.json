@@ -1,0 +1,11 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "disconnected",
+ "reason": "gateway closed",
+ "stream": "live"
+}

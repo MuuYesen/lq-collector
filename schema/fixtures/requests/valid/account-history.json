@@ -1,0 +1,9 @@
+{
+  "schema": "leafquant.history-request.v2",
+  "kind": "account_history",
+  "request_id": "h1",
+  "from_utc_ns": "1765000000000000000",
+  "to_utc_ns": "1765499999000000000",
+  "before_utc_ns": null,
+  "limit": 200
+}

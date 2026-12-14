@@ -1,0 +1,16 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "quote",
+ "symbol": "BTCUSD",
+ "bid": "97000.10",
+ "ask": "97001.20",
+ "source_utc_ns": null,
+ "source_utc_missing": "broker clock not calibrated",
+ "decision_ready": false,
+ "stream": "quote"
+}

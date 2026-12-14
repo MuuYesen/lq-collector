@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "sources": {
+    "account_host_ipc.py": {
+      "path": "bridge/account_host_ipc.py",
+      "sha256": "d0a3186749ca9fb0f3e2c8084a327d1a8c9bbb553ca07180635e362b761cccab"
+    },
+    "account_worker_gate.py": {
+      "path": "bridge/account_worker_gate.py",
+      "sha256": "b928b6827088ef61b846cf44e55105ecba4d084801f77d01d6054e55a0138e9e"
+    },
+    "generic_collector/__init__.py": {
+      "path": "bridge/generic_collector/__init__.py",
+      "sha256": "b3c681d57fe3955ab59cf427a5aa6d539f5698ddc370a5f57908b63c2e9d0d8b"
+    },
+    "generic_collector/durable_view.py": {
+      "path": "bridge/generic_collector/durable_view.py",
+      "sha256": "0e742d13b6da5709627629335a68e74e9785ef16934d48d74bf13fef2335a451"
+    },
+    "generic_collector/health.py": {
+      "path": "bridge/generic_collector/health.py",
+      "sha256": "b84b8d7aba9a5a167a6c8e0677984158523e293ee1b508f0d6bbdeb84c6f912b"
+    },
+    "generic_collector/nautilus_application.py": {
+      "path": "bridge/generic_collector/nautilus_application.py",
+      "sha256": "18384451d47861824229254d5018f7b0f69082d93541d687164a92f2980ecd5d"
+    },
+    "generic_collector/nautilus_capture.py": {
+      "path": "bridge/generic_collector/nautilus_capture.py",
+      "sha256": "26583648783afffa15f79e911beed5f8ca98364444e9e23d1dd5486df0438240"
+    },
+    "generic_collector/nautilus_session.py": {
+      "path": "bridge/generic_collector/nautilus_session.py",
+      "sha256": "c185e5a77407a02c897b527bc816aab93adaccc42a228359f73eb5c54cc06a01"
+    },
+    "generic_collector/nautilus_view.py": {
+      "path": "bridge/generic_collector/nautilus_view.py",
+      "sha256": "043938eff7e0b6a035413612637e09590db0025e6ecb8bbe129e10fcf9f038b7"
+    },
+    "generic_collector/position_facts.py": {
+      "path": "bridge/generic_collector/position_facts.py",
+      "sha256": "202d628e0d434e1fbbdca29fd94dd32a58b2e3d456408acf2f6ba5594a9c77e2"
+    },
+    "generic_collector/runtime.py": {
+      "path": "bridge/generic_collector/runtime.py",
+      "sha256": "04b9d033b6604cbc6cf8a231185604045787d9b2ca05276eff93fb19563bc460"
+    },
+    "generic_collector/view_socket.py": {
+      "path": "bridge/generic_collector/view_socket.py",
+      "sha256": "0f3828cf94e29d9289ea5fd7f02533c3564d2856991efe54d02d63270aa1c4bb"
+    },
+    "generic_collector/view_v2.py": {
+      "path": "bridge/generic_collector/view_v2.py",
+      "sha256": "835ccd93af3ceb4a7fa763410bcd1d80d6800214cf0f0adc04c4d3129e0eff16"
+    },
+    "leafquant_runtime/iam_ingress.py": {
+      "path": "deploy/ctrader/pinned/leafquant_runtime/iam_ingress.py",
+      "sha256": "5f84763a2baa1ed3c3e37a5eaf56a37bdbdacc04e94dc339edd39f8f027c501c"
+    },
+    "leafquant_runtime/host_collector_authorization.py": {
+      "path": "deploy/ctrader/pinned/leafquant_runtime/host_collector_authorization.py",
+      "sha256": "601e7ef68ac01f9723aa6e90cb61e1b0d8f743eee156fcdcd4c4fa261217cc64"
+    },
+    "schema/collector-manifest.v3.schema.json": {
+      "path": "schema/collector-manifest.v3.schema.json",
+      "sha256": "1ec3c5f536cb319021280b2937335e4493485d996fa48f65d65b24eb553b3ea8"
+    },
+    "schema/history-request.v2.schema.json": {
+      "path": "schema/history-request.v2.schema.json",
+      "sha256": "f3997c1f0ee60d41d2fffca9a13db3924ce945c05c11498b53967aaf60e0d915"
+    },
+    "schema/market-view.v2.schema.json": {
+      "path": "schema/market-view.v2.schema.json",
+      "sha256": "6063a8af7827c70c65bf053b4cca05bed61b895b001f01016fff4912b4dd5afd"
+    },
+    "schema/minischema.py": {
+      "path": "schema/minischema.py",
+      "sha256": "3c9843da3e60ab57b687816ee818eaf47a934c7aea01c7c34019c483abb1517a"
+    },
+    "schema/validate.py": {
+      "path": "schema/validate.py",
+      "sha256": "23b2668e320bb9f15efef28313d90cc340059675728b44e570ea60a26656900d"
+    }
+  }
+}

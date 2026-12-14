@@ -1,0 +1,14 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "gap",
+ "symbol": "BTCUSD",
+ "previous_session": "s0",
+ "missing_from": "41",
+ "missing_to": "99",
+ "stream": "quote"
+}

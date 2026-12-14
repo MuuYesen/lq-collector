@@ -1,0 +1,62 @@
+import asyncio
+import hashlib
+from types import SimpleNamespace
+
+from generic_collector.nautilus_application import Authority
+
+
+def test_gate_uses_registration_key_and_fails_closed_when_it_revokes(tmp_path, monkeypatch):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    manifest.chmod(0o600)
+    reference = {"path": str(manifest), "sha256": hashlib.sha256(manifest.read_bytes()).hexdigest()}
+    source = SimpleNamespace(state=tmp_path, authority_id="account-registry-key", identity="exchange:demo:1",
+                             connection=reference, roles={"account": {"authorization": "authorize_collection", "iam": reference}})
+    allowed = {"account-registry-key"}
+    operations = {"authorize_collection": set(allowed)}
+
+    def gate(path, *, expected_uid, registered_ids, timeout, schema, operation, running_only):
+        assert path == "test-socket"
+        assert expected_uid == 42 and registered_ids == {"account-registry-key"}
+        assert timeout == 5 and running_only is True
+        return set(allowed)
+
+    monkeypatch.setattr("generic_collector.nautilus_application._read_accounts", gate)
+
+    async def verify():
+        authority = Authority(source, operations, "test-socket", 42, reference)
+        assert await authority.authorize(max_age=0) == "authorized"
+        allowed.clear()
+        assert await authority.authorize(max_age=0) == "revoked"
+
+    asyncio.run(verify())
+
+
+def test_factory_requires_the_same_account_and_symbols_as_the_registration(tmp_path):
+    from generic_collector.nautilus_application import _adapter
+    import json
+    import pytest
+
+    token = tmp_path / "test-secret"
+    token.write_text("fixture-bearer-token-value")
+    token.chmod(0o600)
+    config = tmp_path / "adapter.json"
+    config.write_text(json.dumps({
+        "options": dict(endpoint="ws://127.0.0.1:8000", login=1234, server="example",
+                        demo=True, currency="USD", symbols=["BTCUSD"]),
+        "secrets": {"token": str(token)},
+    }))
+    config.chmod(0o600)
+    ref = {"path": str(config), "sha256": hashlib.sha256(config.read_bytes()).hexdigest()}
+    source = SimpleNamespace(connection=ref, adapter="mt5", identity="MT5:demo:example:1234",
+                             symbols={"BTCUSD.MT5": "BTCUSD"})
+    assert _adapter(source).account_identity == source.identity
+    source.symbols = {"XAUUSD.MT5": "XAUUSD"}
+    with pytest.raises(PermissionError):
+        _adapter(source)
+    inline = json.loads(config.read_text())
+    inline["options"]["token"] = inline["secrets"].pop("token")
+    config.write_text(json.dumps(inline))
+    source.connection["sha256"] = hashlib.sha256(config.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="protected file references"):
+        _adapter(source)

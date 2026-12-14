@@ -1,0 +1,169 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "sources"
+  ],
+  "properties": {
+    "version": {
+      "const": 3
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "identity",
+          "authority_id",
+          "state",
+          "adapter",
+          "connection",
+          "binding",
+          "archive_binding",
+          "currency",
+          "environment",
+          "symbols",
+          "roles",
+          "volume_divisors"
+        ],
+        "properties": {
+          "identity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "authority_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^/[^\\x00-\\x1f]{1,4095}$"
+          },
+          "adapter": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          },
+          "connection": {
+            "$ref": "#/definitions/reference"
+          },
+          "binding": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:#-]{1,128}$"
+          },
+          "archive_binding": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:#-]{1,128}$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{3,10}$"
+          },
+          "environment": {
+            "enum": [
+              "demo",
+              "live"
+            ]
+          },
+          "symbols": {
+            "type": "object",
+            "maxProperties": 128,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,32}$"
+            }
+          },
+          "roles": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "market": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "authorization",
+                  "iam",
+                  "snapshot_history"
+                ],
+                "properties": {
+                  "authorization": {
+                    "enum": [
+                      "authorize_collection",
+                      "authorize_account",
+                      "authorize_market"
+                    ]
+                  },
+                  "iam": {
+                    "$ref": "#/definitions/reference"
+                  },
+                  "snapshot_history": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "account": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "authorization",
+                  "iam",
+                  "snapshot_history"
+                ],
+                "properties": {
+                  "authorization": {
+                    "enum": [
+                      "authorize_collection",
+                      "authorize_account",
+                      "authorize_market"
+                    ]
+                  },
+                  "iam": {
+                    "$ref": "#/definitions/reference"
+                  },
+                  "snapshot_history": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "volume_divisors": {
+            "type": "object",
+            "maxProperties": 128,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9]{1,24}(\\.[0-9]{1,24})?$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LeafQuant Collector source manifest",
+  "definitions": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/[^\\x00-\\x1f]{1,4095}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

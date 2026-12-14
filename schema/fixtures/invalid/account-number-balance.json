@@ -1,0 +1,45 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "account",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "account_snapshot",
+ "account_ref": "acct-ab12",
+ "environment": "demo",
+ "currency": "USD",
+ "scope": "wallet_positions",
+ "observed_utc_ns": "1765499999000000000",
+ "balance": 10000.5,
+ "equity": "10010.25",
+ "margin_used": "500",
+ "margin_free": "9510.25",
+ "unrealized_pnl": "9.75",
+ "leverage": null,
+ "positions": [
+  {
+   "position_id": "p1",
+   "symbol": "BTCUSD",
+   "side": "buy",
+   "volume": "0.1",
+   "price_open": "97000",
+   "price_current": "97100",
+   "pnl": "10",
+   "sl": null,
+   "tp": null,
+   "opened_utc_ns": null,
+   "missing": {
+    "opened_utc_ns": "not provided by snapshot"
+   }
+  }
+ ],
+ "orders": null,
+ "deals": null,
+ "missing": {
+  "leverage": "not provided",
+  "orders": "not queried",
+  "deals": "not queried"
+ },
+ "stream": "live"
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "package": "tl-store",
+  "release": "0.2.1a15",
+  "wheel": {
+    "filename": "tl_store-0.2.1a15-cp313-cp313-manylinux_2_34_x86_64.whl",
+    "sha256": "ad269bf138ef06e919681bab41ed1abb6e81045534939bbfed0d9cb7001abd7d"
+  }
+}

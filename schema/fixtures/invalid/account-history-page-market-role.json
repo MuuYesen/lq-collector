@@ -1,0 +1,45 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "role": "market",
+ "kind": "account_history_page",
+ "request_id": "h1",
+ "orders": [
+  {
+   "order_id": "o1",
+   "symbol": "BTCUSD",
+   "side": "buy",
+   "type": "market",
+   "volume": "0.1",
+   "price": null,
+   "state": "filled",
+   "created_utc_ns": "1765499000000000000",
+   "updated_utc_ns": "1765499000100000000",
+   "missing": {
+    "price": "market order"
+   }
+  }
+ ],
+ "deals": [
+  {
+   "deal_id": "d1",
+   "order_id": "o1",
+   "position_id": "p1",
+   "symbol": "BTCUSD",
+   "side": "buy",
+   "volume": "0.1",
+   "price": "97000",
+   "fee": null,
+   "pnl": null,
+   "utc_ns": "1765499000100000000",
+   "missing": {
+    "fee": "not provided",
+    "pnl": "not provided"
+   }
+  }
+ ],
+ "stream": "history"
+}

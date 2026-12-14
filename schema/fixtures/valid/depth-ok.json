@@ -1,0 +1,24 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "depth",
+ "symbol": "BTCUSD",
+ "status": "ok",
+ "bids": [
+  {
+   "price": "97000.1",
+   "volume": "2.5"
+  }
+ ],
+ "asks": [
+  {
+   "price": "97001.2",
+   "volume": "1"
+  }
+ ],
+ "stream": "depth"
+}

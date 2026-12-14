@@ -1,0 +1,57 @@
+{
+  "frame": {
+    "schema": "leafquant.market-view.v2",
+    "binding_id": "bind-1",
+    "role": "account",
+    "source_session": "s1",
+    "sequence": "7",
+    "received_ns": "1765500000000000000",
+    "kind": "account_snapshot",
+    "account_ref": "acct-0123456789abcdef0123456789abcdef",
+    "environment": "demo",
+    "currency": "USD",
+    "scope": "wallet_positions",
+    "observed_utc_ns": "1765499999000000000",
+    "balance": "10000.50",
+    "equity": "10010.25",
+    "margin_used": "500",
+    "margin_free": "9510.25",
+    "unrealized_pnl": "9.75",
+    "leverage": null,
+    "positions": [
+      {
+        "position_id": "p1",
+        "symbol": "BTCUSD",
+        "side": "buy",
+        "volume": "0.1",
+        "price_open": "97000",
+        "price_current": "97100",
+        "pnl": "10",
+        "sl": null,
+        "tp": null,
+        "opened_utc_ns": null,
+        "missing": {
+          "opened_utc_ns": "not provided by snapshot"
+        }
+      }
+    ],
+    "orders": null,
+    "deals": null,
+    "missing": {
+      "leverage": "not provided",
+      "orders": "not queried",
+      "deals": "not queried",
+      "order_history": "未提供 🧾"
+    },
+    "order_history": null,
+    "coverage": null,
+    "more": {
+      "orders": false,
+      "order_history": false,
+      "deals": false
+    },
+    "stream": "live"
+  },
+  "canonical": "{\"account_ref\":\"acct-0123456789abcdef0123456789abcdef\",\"balance\":\"10000.50\",\"binding_id\":\"bind-1\",\"coverage\":null,\"currency\":\"USD\",\"deals\":null,\"environment\":\"demo\",\"equity\":\"10010.25\",\"kind\":\"account_snapshot\",\"leverage\":null,\"margin_free\":\"9510.25\",\"margin_used\":\"500\",\"missing\":{\"deals\":\"not queried\",\"leverage\":\"not provided\",\"order_history\":\"\\u672a\\u63d0\\u4f9b \\ud83e\\uddfe\",\"orders\":\"not queried\"},\"more\":{\"deals\":false,\"order_history\":false,\"orders\":false},\"observed_utc_ns\":\"1765499999000000000\",\"order_history\":null,\"orders\":null,\"positions\":[{\"missing\":{\"opened_utc_ns\":\"not provided by snapshot\"},\"opened_utc_ns\":null,\"pnl\":\"10\",\"position_id\":\"p1\",\"price_current\":\"97100\",\"price_open\":\"97000\",\"side\":\"buy\",\"sl\":null,\"symbol\":\"BTCUSD\",\"tp\":null,\"volume\":\"0.1\"}],\"received_ns\":\"1765500000000000000\",\"role\":\"account\",\"schema\":\"leafquant.market-view.v2\",\"scope\":\"wallet_positions\",\"sequence\":\"7\",\"source_session\":\"s1\",\"stream\":\"live\",\"unrealized_pnl\":\"9.75\"}",
+  "wire_sha256": "ba2c69a7fbca0a4472d9f50336c6bfa9f6abb8de02a5ea016a04cb4ada60e736"
+}

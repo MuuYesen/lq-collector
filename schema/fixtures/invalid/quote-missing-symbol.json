@@ -1,0 +1,14 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "quote",
+ "bid": "97000.10",
+ "ask": "97001.20",
+ "source_utc_ns": "1765499999900000000",
+ "decision_ready": true,
+ "stream": "quote"
+}

@@ -1,0 +1,21 @@
+{
+ "schema": "leafquant.market-view.v2",
+ "binding_id": "bind-1",
+ "role": "market",
+ "source_session": "s1",
+ "sequence": "7",
+ "received_ns": "1765500000000000000",
+ "kind": "bar",
+ "symbol": "XAUUSD",
+ "interval": "1m",
+ "open_utc_ns": "1765499940000000000",
+ "o": "2650.1",
+ "h": "2651",
+ "l": "2649.9",
+ "c": "2650.5",
+ "volume": "123",
+ "volume_kind": "ticks",
+ "closed": true,
+ "trading_day": "2026-12-11",
+ "stream": "history"
+}
