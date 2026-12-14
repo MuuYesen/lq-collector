@@ -29,3 +29,8 @@ services:
       - ${COLLECTOR_STRATEGY_CONFIG_ROOT:?original strategy configuration root required}:/run/leafquant-strategy:ro
       - ${COLLECTOR_HOST_GATE_ROOT:?existing trusted gate socket directory required}:/run/leafquant-account-gate:ro
     stop_grace_period: 50s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
