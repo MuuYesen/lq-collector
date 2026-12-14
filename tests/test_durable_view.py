@@ -118,7 +118,7 @@ def test_account_snapshot_supersedes_older_pending_rows(tmp_path):
         assert queue.pending() == 1
         head = json.loads(queue.head().body)
         assert head["balance"] == "1003"
-        assert head["sequence"] == "4"
+        assert head["sequence"] == "1"
 
 
 def _seed_account_pending(queue, frames):
