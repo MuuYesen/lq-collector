@@ -70,6 +70,7 @@ def main():
             "build", "--platform", "linux/amd64",
             "--network=none", "--pull=false", "--build-arg", f"COLLECTOR_PYTHON_IMAGE={BASE}",
             "--label", f"org.opencontainers.image.revision={revision}",
+            "--label", "org.opencontainers.image.source=https://github.com/MuuYesen/lq-collector",
             "--label", "org.leafquant.dirty=false",
             "--label", f"org.leafquant.repos={provenance}",
             "--tag", args.tag, str(context),
