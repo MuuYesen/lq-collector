@@ -50,6 +50,7 @@ jobs:
 
       - name: Build and push Collector image
         run: |
+          docker pull python@sha256:4cea12ab7d78a3312c85f8cab19b6971d4fe9704da25443986c0bc20a6678850
           SHORT_SHA="$(git rev-parse --short=8 HEAD)"
           python3 deploy/ctrader/build_collector.py \
             --wheelhouse "${{ runner.temp }}/wheelhouse" \

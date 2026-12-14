@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -28,6 +29,7 @@ def main():
     parser.add_argument("--runtime-wheels", type=Path)
     parser.add_argument("--adapter-wheel", type=Path)
     parser.add_argument("--adapter-sha256")
+    parser.add_argument("--docker-context", default=os.environ.get("DOCKER_CONTEXT"))
     output = parser.add_mutually_exclusive_group(required=True)
     output.add_argument("--context", type=Path)
     output.add_argument("--tag")
@@ -57,18 +59,22 @@ def main():
     upstream = git(ROOT, "ls-remote", "origin", "refs/heads/main").split()
     if not upstream or upstream[0] != revision or git(ROOT, "status", "--porcelain"):
         parser.error("The Collector is built from clean origin/main only")
-    provenance = json.dumps([{"repo": "lq-vantage", "commit": revision, "dirty": False}],
+    provenance = json.dumps([{"repo": "lq-collector", "commit": revision, "dirty": False}],
                             separators=(",", ":"))
-    with tempfile.TemporaryDirectory(prefix="vantage-collector-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="lq-collector-") as temporary:
         context = stage(Path(temporary) / "context", runtime_wheels, **options)
-        subprocess.run([
-            "docker", "--context", "lq-winpc", "build", "--platform", "linux/amd64",
+        docker_cmd = ["docker"]
+        if args.docker_context:
+            docker_cmd.extend(["--context", args.docker_context])
+        docker_cmd.extend([
+            "build", "--platform", "linux/amd64",
             "--network=none", "--pull=false", "--build-arg", f"COLLECTOR_PYTHON_IMAGE={BASE}",
             "--label", f"org.opencontainers.image.revision={revision}",
             "--label", "org.leafquant.dirty=false",
             "--label", f"org.leafquant.repos={provenance}",
             "--tag", args.tag, str(context),
-        ], check=True)
+        ])
+        subprocess.run(docker_cmd, check=True)
 
 
 if __name__ == "__main__":
