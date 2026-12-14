@@ -8,7 +8,7 @@ import shutil
 
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parent
 BASE = "python@sha256:4cea12ab7d78a3312c85f8cab19b6971d4fe9704da25443986c0bc20a6678850"
 _TL_STORE = re.compile(r"tl_store-([0-9]+\.[0-9]+\.[0-9]+a[0-9]+)-cp313-cp313-manylinux_2_34_x86_64\.whl")
 _SHA256 = re.compile(r"[a-f0-9]{64}")
