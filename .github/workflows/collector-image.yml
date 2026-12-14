@@ -25,8 +25,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest websockets
           python -m pip install -r deploy/ctrader/collector-generic-requirements.txt
+          python3 deploy/ctrader/ensure_collector_wheelhouse.py --wheelhouse "${{ runner.temp }}/wheelhouse"
+          python -m pip install --no-index --find-links "${{ runner.temp }}/wheelhouse" tl-store
 
       - name: Run Collector unit tests
+        env:
+          PYTHONPATH: bridge:deploy/ctrader/pinned:deploy/ctrader/pinned/leafquant_runtime
         run: |
           pytest -q \
             tests/test_market_view_schema.py \
