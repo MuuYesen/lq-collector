@@ -19,7 +19,7 @@ from account_worker_gate import SourceOwnershipUncertain
 from leafquant_runtime.iam_ingress import CollectorIngress, WireProtocolUnsupportedError
 from tl_store.observation_adapters import build_observation_adapter, observation_secret_fields
 
-from .health import Health, mark_uncertain
+from .health import Health, clear_uncertain, mark_uncertain
 from .view_v2 import validate_manifest
 from .nautilus_capture import NautilusCapture, ViewChannel
 from .nautilus_session import ObservationSession
@@ -121,15 +121,17 @@ class Authority:
 
     async def authorize(self, max_age=1):
         async with self.lock:
-            if (self.source.state / "generic-source-uncertain.json").exists():
-                return "unknown"
-            if time.monotonic() - self.observed < min(max_age, 1):
+            uncertain = (self.source.state / "generic-source-uncertain.json").exists()
+            if not uncertain and time.monotonic() - self.observed < min(max_age, 1):
                 return self.status
             _document(self.manifest)
             _document(self.source.connection)
             for role in self.source.roles.values():
                 _document(role["iam"])
             if self.socket is None:
+                if uncertain:
+                    self.status, self.observed = "unknown", time.monotonic()
+                    return self.status
                 self.status, self.observed = "authorized", time.monotonic()
                 return self.status
             for operation in sorted({item["authorization"] for item in self.source.roles.values()}):
@@ -138,9 +140,13 @@ class Authority:
                     timeout=5, schema=COLLECTION_SCHEMA, operation=operation, running_only=True,
                 )
                 if result is None or self.source.authority_id not in result:
+                    if result is not None and uncertain:
+                        clear_uncertain(self.source.state)
                     self.status = "unknown" if result is None else "revoked"
                     self.observed = time.monotonic()
                     return self.status
+            if uncertain:
+                clear_uncertain(self.source.state)
             self.status, self.observed = "authorized", time.monotonic()
             return self.status
 
