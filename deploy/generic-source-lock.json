@@ -19,11 +19,11 @@
     },
     "generic_collector/health.py": {
       "path": "bridge/generic_collector/health.py",
-      "sha256": "b84b8d7aba9a5a167a6c8e0677984158523e293ee1b508f0d6bbdeb84c6f912b"
+      "sha256": "41581c07ba71ba8f8217254414fa6dba2c49859af6b680d7f38247ce250b986d"
     },
     "generic_collector/nautilus_application.py": {
       "path": "bridge/generic_collector/nautilus_application.py",
-      "sha256": "18384451d47861824229254d5018f7b0f69082d93541d687164a92f2980ecd5d"
+      "sha256": "7f5071cb354abd9d13837640e58e5e9ea350dd36360741878244c4c9f2aaee2a"
     },
     "generic_collector/nautilus_capture.py": {
       "path": "bridge/generic_collector/nautilus_capture.py",
