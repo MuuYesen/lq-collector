@@ -8,7 +8,7 @@ import time
 
 
 def mark_uncertain(root,source_id):
-    """A durable fence, never reset by restart, retries or a new view epoch."""
+    """Persist ownership uncertainty across restarts until a definitive host reply clears it."""
     path=Path(root)/'generic-source-uncertain.json'
     try:fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
     except FileExistsError:return
@@ -16,6 +16,16 @@ def mark_uncertain(root,source_id):
         json.dump(dict(schema='leafquant.collector-ownership-uncertain.v1',source_id=source_id,
             observed_at_ns=time.time_ns(),status='unknown'),stream,separators=(',',':'))
         stream.flush();os.fsync(stream.fileno())
+    parent=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(parent)
+    finally:os.close(parent)
+
+
+def clear_uncertain(root):
+    """Remove the ownership-uncertain marker once a definitive host reply arrives."""
+    path=Path(root)/'generic-source-uncertain.json'
+    try:os.unlink(path)
+    except FileNotFoundError:return
     parent=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY)
     try:os.fsync(parent)
     finally:os.close(parent)
