@@ -132,3 +132,47 @@ class NautilusCaptureAuthRetryTests(IsolatedAsyncioTestCase):
             stop.set()
             await asyncio.wait_for(task, timeout=2)
         self.assertGreaterEqual(attempts, 2)
+
+    async def test_collect_channel_uses_tiered_poll_intervals(self):
+        pauses = []
+
+        async def record_pause(stop, seconds):
+            pauses.append(seconds)
+            stop.set()
+
+        class FakeSession:
+            def __init__(self):
+                self.view = SimpleNamespace(adapter="mt5", source_id="s1", binding_id="b1", symbol="BTCUSD", currency="USD", environment="demo", symbols={"BTCUSD.MT5": "BTCUSD"})
+                self.output = SimpleNamespace(instruments={}, quotes={})
+                self.history_types = {}
+                self.depth = False
+
+            def check_role(self, role):
+                return None
+
+            async def snapshot(self, **kwargs):
+                return (SimpleNamespace(), [], [], [], [])
+
+        class FakeOutbox:
+            def pending(self):
+                return 0
+
+            def publish(self, frame):
+                return True
+
+        capture = nautilus_capture.NautilusCapture(
+            state="/tmp",
+            channels=[],
+            authorization=lambda: asyncio.sleep(0),
+            create_session=lambda **k: None,
+            diagnostics=lambda err: asyncio.sleep(0),
+        )
+        for role, expected in (("account", 12), ("market", 10)):
+            pauses.clear()
+            stop = asyncio.Event()
+            channel = SimpleNamespace(role=role, binding_id="b1", volume_unit="lots", symbols=("BTCUSD",), snapshot_history=False)
+            with patch.object(nautilus_capture, "_pause", side_effect=record_pause), \
+                    patch.object(nautilus_capture, "_observations", return_value={}):
+                await capture._collect_channel(channel, FakeOutbox(), FakeSession(), stop)
+            self.assertEqual(pauses, [expected])
+        self.assertEqual(nautilus_capture.RENEW_SECONDS, 35)

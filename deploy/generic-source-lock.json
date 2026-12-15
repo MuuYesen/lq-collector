@@ -27,7 +27,7 @@
     },
     "generic_collector/nautilus_capture.py": {
       "path": "bridge/generic_collector/nautilus_capture.py",
-      "sha256": "632ef0630b7bcb6f19fe0879f8c5b1ac99adbe292206f0489d69c002ff538a1c"
+      "sha256": "5dd955184483db42f55951bdcf8fcd395bcec6458fce1d78f36fd34b6f74c765"
     },
     "generic_collector/nautilus_session.py": {
       "path": "bridge/generic_collector/nautilus_session.py",
