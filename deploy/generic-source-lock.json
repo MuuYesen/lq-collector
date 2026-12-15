@@ -15,7 +15,7 @@
     },
     "generic_collector/durable_view.py": {
       "path": "bridge/generic_collector/durable_view.py",
-      "sha256": "0e742d13b6da5709627629335a68e74e9785ef16934d48d74bf13fef2335a451"
+      "sha256": "47f10c965497ea2a40513b8369c859b479bb682f14f71578f727e43d65da2fce"
     },
     "generic_collector/health.py": {
       "path": "bridge/generic_collector/health.py",
@@ -43,7 +43,7 @@
     },
     "generic_collector/runtime.py": {
       "path": "bridge/generic_collector/runtime.py",
-      "sha256": "04b9d033b6604cbc6cf8a231185604045787d9b2ca05276eff93fb19563bc460"
+      "sha256": "55d5c9a14a73530864d26d2fd3ca5e4a9c178cf42f0cd83cac88c7823d58cda5"
     },
     "generic_collector/view_socket.py": {
       "path": "bridge/generic_collector/view_socket.py",
