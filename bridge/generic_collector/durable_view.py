@@ -125,7 +125,7 @@ class DurableViewOutbox:
             raise ValueError("Outbox file belongs to another schema")
         if db.execute("PRAGMA journal_mode=WAL").fetchone() != ("wal",):
             raise ValueError("Durable view outbox requires local WAL")
-        db.execute("PRAGMA synchronous=FULL")
+        db.execute("PRAGMA synchronous=NORMAL")
         db.executescript(f"""
             BEGIN;
             CREATE TABLE IF NOT EXISTS scope(
