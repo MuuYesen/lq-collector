@@ -322,9 +322,9 @@ class NautilusCapture:
                         await self._close_session(old_stack, old_socket, old_history)
                     except (OSError, TimeoutError, ValueError, WebSocketException):
                         pass
-            except (PermissionError, WireProtocolUnsupportedError):
+            except WireProtocolUnsupportedError:
                 raise
-            except (OSError, TimeoutError, ValueError, WebSocketException) as error:
+            except (PermissionError, OSError, TimeoutError, ValueError, WebSocketException) as error:
                 await self.diagnostics(error)
                 failures = min(6, failures + 1)
                 await _pause(stop, min(30, 2**failures))
@@ -367,18 +367,16 @@ class NautilusCapture:
                         continue
                     raise
                 failures = 0
-            except (PermissionError, WireProtocolUnsupportedError):
+            except WireProtocolUnsupportedError:
                 raise
-            except (OSError, TimeoutError, ConnectionError, RuntimeError, ValueError) as error:
+            except (PermissionError, OSError, TimeoutError, ConnectionError, RuntimeError, ValueError) as error:
                 await self.diagnostics(error)
                 failures = min(6, failures + 1)
                 await _pause(stop, min(30, 2**(failures - 1)))
-                if not stop.is_set():
+                if not stop.is_set() and not isinstance(error, PermissionError):
                     try:
                         await session.reconnect_role(channel.role)
-                    except PermissionError:
-                        raise
-                    except (OSError, TimeoutError, ConnectionError, RuntimeError, ValueError) as reconnect_error:
+                    except (PermissionError, OSError, TimeoutError, ConnectionError, RuntimeError, ValueError) as reconnect_error:
                         await self.diagnostics(reconnect_error)
                 continue
             await _pause(stop, 5)

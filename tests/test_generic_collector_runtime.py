@@ -317,20 +317,28 @@ class MakeBeforeBreakRenewalTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(10)
 
         stop = asyncio.Event()
-        cap = NautilusCapture(state=Path("."), channels=(), create_session=None, authorization=auth, diagnostics=lambda _: None)
+        diag_errors = []
+
+        async def record_diag(err):
+            diag_errors.append(type(err).__name__)
+            if len(diag_errors) >= 1:
+                stop.set()
+
+        cap = NautilusCapture(state=Path("."), channels=(), create_session=None, authorization=auth, diagnostics=record_diag)
 
         import generic_collector.nautilus_capture as nc
         orig_vs, orig_sh, orig_renew = nc.ViewSocket, nc._serve_history, nc.RENEW_SECONDS
         nc.ViewSocket, nc._serve_history, nc.RENEW_SECONDS = FakeSocket, serve_history, 0.02
         try:
-            with self.assertRaises(PermissionError):
-                await cap._send(FakeChannel(), FakeOutbox(), None, stop)
+            await asyncio.wait_for(cap._send(FakeChannel(), FakeOutbox(), None, stop), timeout=2)
         finally:
             nc.ViewSocket, nc._serve_history, nc.RENEW_SECONDS = orig_vs, orig_sh, orig_renew
 
+        self.assertIn("PermissionError", diag_errors)
         open2_idx = events.index(("open", 2))
         close1_idx = events.index(("socket_close", 1))
         self.assertLess(open2_idx, close1_idx, f"Expected make-before-break (open 2 before close 1): {events}")
+        self.assertIn(("socket_close", 2), events)
         self.assertEqual(len(history_states), 2)
         self.assertIsNotNone(history_states[0])
         self.assertIs(history_states[0], history_states[1])
