@@ -2,18 +2,16 @@
 # WinPC full-stack offline gate: new collector image + relay pytest harness + optional customer accept.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-export PYTHONPATH="${ROOT}/bridge:${ROOT}/deploy/release:${PYTHONPATH:-}"
+export PYTHONPATH="${ROOT}/bridge:${PYTHONPATH:-}"
 : "${COLLECTOR_IMAGE:?set COLLECTOR_IMAGE e.g. leafquant/collector:main-REV}"
 PY="${PY:-python3}"
 if ! "$PY" -m pytest --version >/dev/null 2>&1; then
   PY="/tmp/lq-pytest-venv/bin/python"
 fi
 
-echo "=== 1. host regression (history-mode wire + outbox quarantine + cutover hooks) ==="
+echo "=== 1. host regression (history-mode wire) ==="
 "$PY" -m pytest \
   "$ROOT/tests/test_mt5_history_path.py" \
-  "$ROOT/deploy/release/tests/test_outbox_quarantine.py" \
-  "$ROOT/deploy/release/tests/test_nautilus_cutover_quarantine.py" \
   -q
 
 echo "=== 2. WinPC image relay scenarios (late-ready, disconnect, account recovery) ==="

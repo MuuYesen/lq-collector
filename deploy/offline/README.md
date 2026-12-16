@@ -50,7 +50,7 @@ docker --context lq-winpc run --rm --entrypoint bash \
 - outbox **`pending_count` → 4096** 且 `Durable view outbox record capacity exhausted`；
 - relay 无回执或 accept 失败。
 
-任一出现则**不得**第三次 `nautilus_upcloud_cutover.py start`；修复后从 §1 重跑。
+任一出现则**不得**第三次切换；修复后从 §1 重跑。
 
 ## 5. 根因与修复（2026-12-13）
 
