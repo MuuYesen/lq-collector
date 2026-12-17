@@ -50,7 +50,7 @@ class ViewSocket:
                 if key in self._queued:
                     continue
                 if len(self._queued) >= MAX_QUEUED_COMMANDS:
-                    raise ValueError("MT5 history command queue exceeded")
+                    raise ValueError("history command queue exceeded")
                 self._queued.add(key)
                 self.commands.put_nowait(command)
             return None

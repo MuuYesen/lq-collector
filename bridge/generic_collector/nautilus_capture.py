@@ -22,7 +22,7 @@ from .position_facts import opening_and_gross_pnl
 from .view_socket import ViewSocket
 
 RENEW_SECONDS = 35
-# Vantage account freshness is 30s (ACCOUNT_FRESHNESS_MS=30000); 12s gives >2x margin while cutting MT5 snapshot RPCs by 58%.
+# Vantage account freshness is 30s (ACCOUNT_FRESHNESS_MS=30000); 12s gives >2x margin while cutting snapshot RPCs by 58%.
 ACCOUNT_POLL_SECONDS = 12
 # Vantage link timeout is 15s (linkMs=15000) and live quotes already refresh the link; 10s halves idle capabilities writes.
 MARKET_CAPABILITIES_SECONDS = 10
