@@ -116,11 +116,11 @@ class SourceDiagnosticTests(unittest.TestCase):
         value=safe_exception(ValueError('Broker price loses instrument precision'),'adapter')
         assert value['chain'][0]['reason']=='instrument_price_precision'
 
-    def test_mt5_gateway_error_preserves_bounded_code_only(self):
+    def test_adapter_error_code_is_bounded_and_independent_of_adapter_class(self):
         from generic_collector.runtime import safe_exception
-        class MT5GatewayError(RuntimeError):
-            pass
-        assert safe_exception(MT5GatewayError('BUSY','private detail'),'data_output')['chain'][0]['reason']=='busy'
-        assert safe_exception(MT5GatewayError('bad code','private detail'),'data_output')['chain'][0]['reason'] is None
+        for name in('MT5GatewayError','AnyBrokerError'):
+            error=type(name,(RuntimeError,),{})
+            assert safe_exception(error('BUSY','private detail'),'data_output')['chain'][0]['reason']=='busy'
+            assert safe_exception(error('bad code','private detail'),'data_output')['chain'][0]['reason'] is None
 
 if __name__=='__main__':unittest.main()

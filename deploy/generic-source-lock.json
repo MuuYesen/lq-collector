@@ -27,7 +27,7 @@
     },
     "generic_collector/nautilus_capture.py": {
       "path": "bridge/generic_collector/nautilus_capture.py",
-      "sha256": "5dd955184483db42f55951bdcf8fcd395bcec6458fce1d78f36fd34b6f74c765"
+      "sha256": "994b0708dea33df8027986bb024aaedfc75640962739c9d6253f9df022fd8872"
     },
     "generic_collector/nautilus_session.py": {
       "path": "bridge/generic_collector/nautilus_session.py",
@@ -43,11 +43,11 @@
     },
     "generic_collector/runtime.py": {
       "path": "bridge/generic_collector/runtime.py",
-      "sha256": "55d5c9a14a73530864d26d2fd3ca5e4a9c178cf42f0cd83cac88c7823d58cda5"
+      "sha256": "fcf8a3f631654ee1309459afba535de407c4ebfe6917aa96560cf8d617ef8091"
     },
     "generic_collector/view_socket.py": {
       "path": "bridge/generic_collector/view_socket.py",
-      "sha256": "0f3828cf94e29d9289ea5fd7f02533c3564d2856991efe54d02d63270aa1c4bb"
+      "sha256": "6a377b97bc73f86e22f0c0e16301ce573ba2d8060cf540b85baac43d36bd8ce8"
     },
     "generic_collector/view_v2.py": {
       "path": "bridge/generic_collector/view_v2.py",
