@@ -23,7 +23,7 @@
     },
     "generic_collector/nautilus_application.py": {
       "path": "bridge/generic_collector/nautilus_application.py",
-      "sha256": "7f5071cb354abd9d13837640e58e5e9ea350dd36360741878244c4c9f2aaee2a"
+      "sha256": "6b36076a9c051024b2aa3f2209c82b121b24aa5678f2b05157c5caeb2ba2c8d7"
     },
     "generic_collector/nautilus_capture.py": {
       "path": "bridge/generic_collector/nautilus_capture.py",
