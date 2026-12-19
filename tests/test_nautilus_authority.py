@@ -107,3 +107,19 @@ def test_uncertain_marker_clears_on_definitive_gate_reply_and_never_passes_freel
         assert marker.exists()
 
     asyncio.run(verify())
+
+
+def test_uncertain_source_exits_the_process_after_a_bounded_wait_but_stops_cleanly_on_shutdown():
+    import pytest
+
+    from account_worker_gate import SourceOwnershipUncertain
+    from generic_collector.nautilus_application import hold_uncertain
+
+    async def scenario():
+        stop = asyncio.Event()
+        with pytest.raises(SourceOwnershipUncertain):
+            await hold_uncertain(stop, 0.05)
+        stop.set()
+        await hold_uncertain(stop, 5)
+
+    asyncio.run(scenario())

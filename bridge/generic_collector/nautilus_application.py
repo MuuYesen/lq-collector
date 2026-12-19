@@ -222,7 +222,23 @@ async def _run_source(source, operation_ids, host, reference, stop):
         await run_source(factory, authority.authorize, unused_publish, stop, report=report, on_error=diagnose)
     except SourceOwnershipUncertain:
         mark_uncertain(source.state, source.identity)
-        await stop.wait()
+        await hold_uncertain(stop)
+
+
+UNCERTAIN_RESTART_SECONDS = 60
+
+
+async def hold_uncertain(stop, seconds=UNCERTAIN_RESTART_SECONDS):
+    """Release of the source could not be proven inside this process, so it never collects again here.
+
+    Only a new process proves release. After a bounded wait the process exits and the container runtime restarts it;
+    the start-up path keeps the marker (and refuses collection) until the host gate gives a definitive reply, then
+    clears it. Authorization is not relaxed and the marker stays visible meanwhile.
+    """
+    try:
+        await asyncio.wait_for(stop.wait(), seconds)
+    except TimeoutError:
+        raise SourceOwnershipUncertain("Source ownership uncertain; restarting the process") from None
 
 
 async def _run(args):
