@@ -154,6 +154,8 @@ class ObservationSession:
         self.cursor = cursor
         self.expected_account_id = expected_account_id
         self.market = self.execution = self.account_output = None
+        # A role whose (re)connect did not finish stays unhealthy until a full connect succeeds.
+        self._incomplete = set()
         self.closed = True
         self._cache = self._trader = self._clock = None
         self._report_lock = asyncio.Lock()
@@ -167,6 +169,7 @@ class ObservationSession:
     async def _connect_market(self):
         if self.market_factory is None:
             return
+        self._incomplete.add("market")
         self.market = self.market_factory.create(
             name=self.venue, config=self.market_config, cache=self._cache, clock=self._clock,
         )
@@ -190,6 +193,7 @@ class ObservationSession:
         for bar_type in self.bar_types:
             if _supports(self.market, MarketDataClient, "_subscribe_bars"):
                 await self._hook(self.market, "_subscribe_bars", SimpleNamespace(bar_type=bar_type, params={}))
+        self._incomplete.discard("market")
 
     async def _disconnect_market(self):
         client, self.market = self.market, None
@@ -199,6 +203,7 @@ class ObservationSession:
     async def _connect_execution(self):
         if self.execution_factory is None:
             return
+        self._incomplete.add("account")
         self.execution = self.execution_factory.create(
             name=self.venue, config=self.execution_config, cache=self._cache, clock=self._clock, trader_id=self._trader,
         )
@@ -208,6 +213,7 @@ class ObservationSession:
         self.execution._output = self.account_output
         self.execution._runtime.bind(asyncio.get_running_loop())
         await self.execution._runtime.connect()
+        self._incomplete.discard("account")
 
     async def _disconnect_execution(self):
         client, self.execution, self.account_output = self.execution, None, None
@@ -236,6 +242,10 @@ class ObservationSession:
 
     def check_role(self, role):
         client = self.market if role == "market" else self.execution
+        # A connect that raised after creating the client (for example quotes subscribed before the source's
+        # collector endpoint was ready) leaves a connected but empty client; it must not pass as healthy.
+        if role in self._incomplete:
+            raise ConnectionError("Nautilus observation client connect did not complete")
         if client is None:
             return
         if not client.is_connected:

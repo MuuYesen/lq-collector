@@ -456,3 +456,43 @@ def test_collector_account_relay_disconnect_then_recovery_delivers_account(tmp_p
     asyncio.run(scenario())
 
 
+
+
+def test_failed_market_reconnect_is_reported_unhealthy_until_subscription_completes():
+    """Gateway restart: quotes resubscribed before the source EA is ready must keep retrying, never look healthy."""
+    class LateReadyMarketClient(ReplayMarketClient):
+        fail = False
+
+        async def _subscribe_quotes(self, command):
+            if LateReadyMarketClient.fail:
+                raise RuntimeError("EA_UNAVAILABLE")
+            await super()._subscribe_quotes(command)
+
+    class LateReadyMarketFactory(DataClientFactory):
+        def create(self, **kwargs):
+            return LateReadyMarketClient(**kwargs, venue=m.Venue("REPLAY"))
+
+    async def scenario():
+        view = NautilusView("binding", {"ACME.REPLAY": "ACME"})
+        published = []
+        async with ObservationSession(
+            "REPLAY", view=view, market_factory=LateReadyMarketFactory(), market_config=DataClientConfig(),
+            publish=lambda frame, **cursor: published.append(frame),
+        ) as session:
+            session.check_role("market")
+            LateReadyMarketClient.fail = True
+            with pytest.raises(RuntimeError):
+                await session.reconnect_role("market")
+            with pytest.raises(ConnectionError):
+                session.check_role("market")
+            with pytest.raises(RuntimeError):
+                await session.reconnect_role("market")
+            with pytest.raises(ConnectionError):
+                session.check_role("market")
+            LateReadyMarketClient.fail = False
+            before = len(published)
+            await session.reconnect_role("market")
+            session.check_role("market")
+            assert len(published) > before
+
+    asyncio.run(scenario())
