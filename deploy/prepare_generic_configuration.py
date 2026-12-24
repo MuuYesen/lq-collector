@@ -10,8 +10,15 @@ import stat
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "schema"))
+def _schema_dir():
+    """Nearest ancestor holding schema/validate.py: the checkout root here, the staged tree when copied elsewhere."""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "schema" / "validate.py").is_file():
+            return parent / "schema"
+    raise RuntimeError("schema/validate.py not found above " + __file__)
+
+
+sys.path.insert(0, str(_schema_dir()))
 from validate import validate_manifest
 
 
