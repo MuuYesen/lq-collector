@@ -15,8 +15,11 @@ Build the container image from a clean `main` checkout using the standard `Docke
 ```bash
 python3 deploy/build_collector.py \
   --wheelhouse /path/to/wheelhouse \
+  --lq-trading /path/to/lq-trading \
   --tag ghcr.io/muuyesen/lq-collector:main
 ```
+
+`leafquant_runtime/iam_ingress.py` and `host_collector_authorization.py` have a single implementation in lq-trading (`共享运行时/runtime_support/leafquant_runtime/`); this repo keeps no copy. `SOURCE-PINS.json` pins the lq-trading commit (`--lq-trading` must be checked out exactly there) and `deploy/generic-source-lock.json` pins the file bytes. For tests run `python3 deploy/stage_pinned_inputs.py --lq-trading <checkout>` first (stages into the gitignored `deploy/pinned/`).
 
 Prebuilt images are published to `ghcr.io/muuyesen/lq-collector` by `.github/workflows/collector-image.yml`.
 

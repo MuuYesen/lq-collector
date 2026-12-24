@@ -16,6 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the lq-trading pin
+        id: pins
+        run: echo "commit=$(python3 -c "import json;print(json.load(open('SOURCE-PINS.json'))['lq-trading']['commit'])")" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the pinned lq-trading runtime files (private repo, single source of iam_ingress / host_collector_authorization)
+        uses: actions/checkout@v4
+        with:
+          repository: MuuYesen/lq-trading
+          ref: ${{ steps.pins.outputs.commit }}
+          token: ${{ secrets.LQ_TRADING_READ_TOKEN }}
+          path: lq-trading-pinned
+          sparse-checkout: 共享运行时/runtime_support/leafquant_runtime
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -27,6 +40,9 @@ jobs:
           python -m pip install -r deploy/collector-generic-requirements.txt
           python3 deploy/ensure_collector_wheelhouse.py --wheelhouse "${{ runner.temp }}/wheelhouse"
           python -m pip install --no-index --find-links "${{ runner.temp }}/wheelhouse" tl-store
+
+      - name: Stage the pinned runtime files
+        run: python3 deploy/stage_pinned_inputs.py --lq-trading lq-trading-pinned
 
       - name: Run Collector unit tests
         env:
@@ -54,6 +70,7 @@ jobs:
           SHORT_SHA="$(git rev-parse --short=8 HEAD)"
           python3 deploy/build_collector.py \
             --wheelhouse "${{ runner.temp }}/wheelhouse" \
+            --lq-trading lq-trading-pinned \
             --tag "ghcr.io/muuyesen/lq-collector:main-${SHORT_SHA}"
           docker tag "ghcr.io/muuyesen/lq-collector:main-${SHORT_SHA}" "ghcr.io/muuyesen/lq-collector:main"
           docker push "ghcr.io/muuyesen/lq-collector:main-${SHORT_SHA}"

@@ -1,0 +1,6 @@
+{
+  "_doc": "deploy/generic_build.py 与测试暂存的跨仓输入：leafquant_runtime/iam_ingress.py 与 host_collector_authorization.py 的唯一实现在 lq-trading（共享运行时/runtime_support/leafquant_runtime），本仓不留副本；lq-trading 检出的 HEAD 必须等于钉死提交，且文件字节等于 generic-source-lock.json 的 sha256。换钉：先在 lq-trading main 合入，再改此处 commit 与锁里的 sha256（lq-ops 部署/source_pins.py 校验提交在 main 上）。",
+  "lq-trading": {
+    "commit": "5d7ff08ebfca97b3416087989207cb0eae34883c"
+  }
+}

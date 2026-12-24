@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 
 
 HERE = Path(__file__).resolve().parent
@@ -19,10 +20,34 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def checked_sources():
+def pins():
+    return json.loads((ROOT / "SOURCE-PINS.json").read_text())
+
+
+def pinned_checkout(path, repo, relative_paths):
+    """Return a cross-repo checkout whose HEAD is the commit in SOURCE-PINS.json and whose pinned files are unmodified."""
+    if path is None:
+        raise ValueError(f"--{repo} checkout at the SOURCE-PINS.json commit is required")
+    path = Path(path).resolve()
+
+    def git(*command):
+        return subprocess.run(["git", "-C", str(path), *command], check=True, capture_output=True, text=True).stdout.strip()
+
+    if git("rev-parse", "HEAD") != pins()[repo]["commit"]:
+        raise ValueError(f"{repo} checkout is not at the pinned commit {pins()[repo]['commit'][:12]}")
+    if git("status", "--porcelain", "--untracked-files=no", "--", *relative_paths):
+        raise ValueError(f"{repo} pinned files have uncommitted changes")
+    return path
+
+
+def checked_sources(lq_trading=None):
     lock = json.loads((HERE / "generic-source-lock.json").read_text())
     if set(lock) != {"version", "sources"} or lock["version"] != 2:
         raise ValueError("Exact Collector source lock required")
+    external = [item["path"] for item in lock["sources"].values() if item.get("repo")]
+    if any(item.get("repo") not in (None, "lq-trading") for item in lock["sources"].values()):
+        raise ValueError("Unknown cross-repo source")
+    trading = pinned_checkout(lq_trading, "lq-trading", external) if external else None
     sources = {}
     for target, item in lock["sources"].items():
         target = Path(target)
@@ -30,15 +55,15 @@ def checked_sources():
         if (target.is_absolute() or relative.is_absolute()
                 or ".." in target.parts or ".." in relative.parts):
             raise ValueError("Invalid Collector source path")
-        path = ROOT / relative
+        path = (trading if item.get("repo") else ROOT) / relative
         if path.is_symlink() or not path.is_file() or digest(path) != item["sha256"]:
             raise ValueError(f"Collector source differs from the release lock: {target}")
         sources[str(target)] = path
     return sources
 
 
-def stage(destination, wheels, *, adapter_wheel, adapter_sha256):
-    sources = checked_sources()
+def stage(destination, wheels, *, adapter_wheel, adapter_sha256, lq_trading=None):
+    sources = checked_sources(lq_trading)
     match = _TL_STORE.fullmatch(adapter_wheel.name)
     if (not match or not _SHA256.fullmatch(adapter_sha256) or adapter_wheel.is_symlink()
             or not adapter_wheel.is_file() or digest(adapter_wheel) != adapter_sha256):
