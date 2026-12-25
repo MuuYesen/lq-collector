@@ -258,15 +258,31 @@ async def _run(args):
         await stop.wait()
 
 
+def preflight(args):
+    """Release preflight: build every registered source's adapter from the real pinned configuration exactly as start-up does
+    (``_sources`` + ``_adapter``: manifest digest, private files, adapter options and credentials, the identity/instrument check),
+    start nothing and open no connection. A construction error (an option the installed adapter does not accept, a digest or
+    credential mismatch) therefore fails the deployment check instead of the running container."""
+    reference = {"path": args.configuration, "sha256": args.configuration_sha256}
+    for source in _sources(_document(reference)):
+        _adapter(source)
+        print(json.dumps({"preflight": "ok", "source": source.identity, "adapter": source.adapter}), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configuration", required=True)
     parser.add_argument("--configuration-sha256", required=True)
+    parser.add_argument("--preflight", action="store_true",
+                        help="construct every source's adapter from the real configuration, then exit (no connection, nothing started)")
     parser.add_argument("--host-account-socket", default=None)
     parser.add_argument("--host-account-peer-uid", default=None, type=int)
     args = parser.parse_args()
     if args.host_account_socket is not None and (args.host_account_peer_uid is None or args.host_account_peer_uid < 0):
         parser.error("The expected gate peer UID must be non-negative when --host-account-socket is set")
+    if args.preflight:
+        preflight(args)
+        return
     asyncio.run(_run(args))
 
 
