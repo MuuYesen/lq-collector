@@ -43,7 +43,7 @@
     },
     "generic_collector/runtime.py": {
       "path": "bridge/generic_collector/runtime.py",
-      "sha256": "fcf8a3f631654ee1309459afba535de407c4ebfe6917aa96560cf8d617ef8091"
+      "sha256": "4c97b2ccf93afbff326386f4091eb595af4d6c5c2f3baaceb14d2a212ae01c7c"
     },
     "generic_collector/view_socket.py": {
       "path": "bridge/generic_collector/view_socket.py",
