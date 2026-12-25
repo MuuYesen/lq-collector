@@ -57,6 +57,14 @@ class SourceDiagnosticTests(unittest.TestCase):
         assert all(len(c['frames'])<=4 for c in value['chain'])
         assert all(set(f)=={'module','function','line'}for c in value['chain']for f in c['frames'])
 
+    def test_gateway_error_code_becomes_the_fixed_reason_and_the_message_stays_out(self):
+        from generic_collector.runtime import safe_exception
+        class GatewayError(Exception):
+            def __init__(self,code,message):super().__init__(message);self.code=code
+        value=safe_exception(GatewayError('QUOTE_GAP','MT5 quote stream is not contiguous PRIVATE'),'data_output')
+        assert value['chain'][0]['reason']=='quote_gap'and 'PRIVATE'not in json.dumps(value)
+        assert safe_exception(GatewayError('not a code!','x'),'data_output')['chain'][0]['reason']is None
+
     def test_authority_error_is_still_unknown_and_never_creates_adapter(self):
         from generic_collector.runtime import run_source
         async def run():
