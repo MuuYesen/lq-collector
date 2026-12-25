@@ -16,6 +16,9 @@ from urllib.parse import urlencode, urlsplit
 
 PROTOCOL = 'leafquant.sts.v1'
 WIRE_PROTOCOL = 'leafquant.market-view.v2'
+# Vantage is served under /vantage of the Sentinel origin (2026-12-25). The stream address comes from the configuration
+# (collector_configuration.vantage_origin + optional stream_path); these are only the defaults when stream_path is absent.
+DEFAULT_STREAM_PATH = '/vantage/api/cfd/stream'
 HOST = 'sts.ap-southeast-1.amazonaws.com'
 BODY = 'Action=GetCallerIdentity&Version=2011-06-15'
 
@@ -41,6 +44,15 @@ def _https_host(value, *, expected_path=''):
             or parsed.path != expected_path or parsed.query or parsed.fragment):
         _deny()
     return parsed.netloc
+
+
+def _stream_path(value=None):
+    """The configured stream path (default DEFAULT_STREAM_PATH): a plain absolute path ending in /api/cfd/stream."""
+    if value is None:
+        return DEFAULT_STREAM_PATH
+    if not isinstance(value, str) or not re.fullmatch(r'/(?:[a-z0-9-]+/)*api/cfd/stream', value):
+        _deny()
+    return value
 
 
 def _scope(binding_id, generation, role):
@@ -132,7 +144,7 @@ def _upgrade_rejection(error):
 
 
 @asynccontextmanager
-async def collector_connection(credentials, *, binding_id, generation, role, challenge_host, vantage_host, symbol=None, connect_for=None, wire_protocol=WIRE_PROTOCOL):
+async def collector_connection(credentials, *, binding_id, generation, role, challenge_host, vantage_host, stream_path=DEFAULT_STREAM_PATH, symbol=None, connect_for=None, wire_protocol=WIRE_PROTOCOL):
     """One read-only Collector WSS connection; caller owns bounded retry/outbox.
 
     Each invocation obtains a fresh challenge. websockets is loaded only when
@@ -146,7 +158,7 @@ async def collector_connection(credentials, *, binding_id, generation, role, cha
         from websockets.asyncio.client import connect
         connect_for=connect
     header=await asyncio.to_thread(connection_header,credentials,binding_id=binding_id,generation=generation,role=role,challenge_host=challenge_host)
-    target=f'wss://{vantage_host}/api/cfd/stream?'+urlencode(dict(binding_id=binding_id,role=role,**({'symbol':symbol} if symbol is not None else {})))
+    target=f'wss://{vantage_host}{stream_path}?'+urlencode(dict(binding_id=binding_id,role=role,**({'symbol':symbol} if symbol is not None else {})))
     headers={'Authorization':header,'X-LeafQuant-Wire-Protocol':wire_protocol}
     try:
         async with connect_for(target,additional_headers=headers,proxy=None,compression=None,
@@ -167,12 +179,13 @@ class CollectorIngress:
     """
     protocol=PROTOCOL
 
-    def __init__(self,credentials,*,binding_id,generation,role,challenge_host,vantage_host):
+    def __init__(self,credentials,*,binding_id,generation,role,challenge_host,vantage_host,stream_path=DEFAULT_STREAM_PATH):
         scope=_scope(binding_id,generation,role)
         self.credentials=validate_credentials(credentials)
         self.binding_id,self.generation,self.role=scope['binding_id'],scope['generation'],scope['role']
         self.challenge_host=challenge_host
         self.vantage_host=vantage_host
+        self.stream_path=stream_path
 
     @classmethod
     def from_configuration(cls,value,*,binding_id,role,fixed_authority=None):
@@ -186,6 +199,7 @@ class CollectorIngress:
             or not isinstance(c.get('bindings'),list) or not 1<=len(c['bindings'])<=256):_deny()
         challenge_host=_https_host(c.get('challenge_url'),expected_path='/api/collector/challenge')
         vantage_host=_https_host(c.get('vantage_origin'),expected_path='')
+        path=_stream_path(c.get('stream_path'))
         if fixed_authority is not None and (challenge_host,vantage_host)!=tuple(fixed_authority):_deny()
         found=[];seen=set()
         for row in c['bindings']:
@@ -196,8 +210,8 @@ class CollectorIngress:
             if scope['binding_id']==binding_id:found.append(scope)
         if len(found)!=1:_deny()
         return cls(sender.get('credentials'),binding_id=binding_id,generation=found[0]['generation'],role=role,
-                   challenge_host=challenge_host,vantage_host=vantage_host)
+                   challenge_host=challenge_host,vantage_host=vantage_host,stream_path=path)
 
     def connect(self, *, symbol=None):
         return collector_connection(self.credentials,binding_id=self.binding_id,generation=self.generation,role=self.role,
-                                    challenge_host=self.challenge_host,vantage_host=self.vantage_host,symbol=symbol)
+                                    challenge_host=self.challenge_host,vantage_host=self.vantage_host,stream_path=self.stream_path,symbol=symbol)

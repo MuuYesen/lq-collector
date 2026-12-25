@@ -55,7 +55,7 @@
     },
     "leafquant_runtime/iam_ingress.py": {
       "path": "deploy/pinned/leafquant_runtime/iam_ingress.py",
-      "sha256": "57a23a74512bde17a467310dc5b5eea096e5be12ba103645a86d1749dc1ff0e6"
+      "sha256": "8a54f0e7d41c59eefc290cb22cbf4842935cf7e1ff1bfcde9fbed88f3fc4801b"
     },
     "leafquant_runtime/host_collector_authorization.py": {
       "path": "deploy/pinned/leafquant_runtime/host_collector_authorization.py",
