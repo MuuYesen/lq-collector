@@ -42,6 +42,7 @@ jobs:
             tests/test_durable_view.py \
             tests/test_generic_collector_runtime.py \
             tests/test_nautilus_authority.py \
+            tests/test_nautilus_preflight.py \
             tests/test_nautilus_view.py
 
       - name: Log in to GHCR
