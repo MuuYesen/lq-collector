@@ -25,10 +25,20 @@ def test_locked_collector_is_a_single_vantage_only_closure():
     for target, item in sources.items():
         source = REPO / item["path"]
         assert source.is_file() and not source.is_symlink(), target
-        assert hashlib.sha256(source.read_bytes()).hexdigest() == item["sha256"], target
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == item["sha256"], f"{target}: run python3 deploy/refresh_source_lock.py and commit the lock"
 
     dockerfile = (deploy / "Dockerfile.generic").read_text()
     compose = (deploy / "compose.yaml").read_text()
     assert '"generic_collector.nautilus_application"' in dockerfile
     assert "entrypoint:" not in compose
     assert "archive-receipts" not in compose and ":/evidence" not in compose
+
+
+def test_refresh_tool_finds_nothing_to_change_when_the_lock_is_current(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("refresh_source_lock", REPO / "deploy" / "refresh_source_lock.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    before = module.LOCK.read_text()
+    assert module.refresh() == []
+    assert module.LOCK.read_text() == before
