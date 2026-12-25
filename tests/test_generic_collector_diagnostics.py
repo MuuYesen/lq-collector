@@ -65,6 +65,16 @@ class SourceDiagnosticTests(unittest.TestCase):
         assert value['chain'][0]['reason']=='quote_gap'and 'PRIVATE'not in json.dumps(value)
         assert safe_exception(GatewayError('not a code!','x'),'data_output')['chain'][0]['reason']is None
 
+    def test_error_diagnostic_detail_is_bounded_and_typed(self):
+        from generic_collector.runtime import safe_exception
+        error=RuntimeError('PRIVATE');error.diagnostic=dict(previous_session='s-1',next_session='s-1',previous_sequence=5,next_sequence=9,missing=3,
+            secret='has spaces and PRIVATE',BadKey=1,nested={'a':1})
+        item=safe_exception(error,'data_output')['chain'][0]
+        assert item['detail']==dict(previous_session='s-1',next_session='s-1',previous_sequence=5,next_sequence=9,missing=3)
+        assert 'PRIVATE'not in json.dumps(item)
+        too_many=RuntimeError('x');too_many.diagnostic={f'k{i}'.replace('0','a'):i for i in range(9)}
+        assert 'detail'not in safe_exception(too_many,'data_output')['chain'][0]
+
     def test_authority_error_is_still_unknown_and_never_creates_adapter(self):
         from generic_collector.runtime import run_source
         async def run():

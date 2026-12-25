@@ -103,7 +103,13 @@ def safe_exception(error,phase):
             reason=code.lower()
         if reason=='depth_price_precision'and not any(f['module']=='depth.py'for f in frames):
             reason='instrument_price_precision'
-        chain.append(dict(error_class=name if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,63}',name)else'Exception',frames=frames,reason=reason))
+        item=dict(error_class=name if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,63}',name)else'Exception',frames=frames,reason=reason)
+        detail=getattr(error,'diagnostic',None)  # bounded evidence an error chooses to expose: identifiers and counters only
+        if type(detail)is dict and len(detail)<=8:
+            safe={k:v for k,v in detail.items()if type(k)is str and re.fullmatch(r'[a-z_]{1,32}',k)
+                  and (v is None or type(v)is int or (type(v)is str and re.fullmatch(r'[A-Za-z0-9_-]{1,128}',v)))}
+            if safe:item['detail']=safe
+        chain.append(item)
         error=error.__cause__ or(None if error.__suppress_context__ else error.__context__)
     return dict(phase=phase,chain=chain)
 
