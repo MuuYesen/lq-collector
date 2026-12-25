@@ -98,6 +98,9 @@ def safe_exception(error,phase):
         reason=reasons.get(args[0])if len(args)==1 and type(args[0])is str and len(args[0])<=96 else None
         if reason is None and len(args)>=1 and type(args[0])is str and re.fullmatch(r'[A-Z_]{1,40}',args[0]):
             reason=args[0].lower()
+        code=getattr(error,'code',None)  # gateway errors carry a stable machine code (e.g. QUOTE_GAP) next to the message
+        if reason is None and type(code)is str and re.fullmatch(r'[A-Z_]{1,40}',code):
+            reason=code.lower()
         if reason=='depth_price_precision'and not any(f['module']=='depth.py'for f in frames):
             reason='instrument_price_precision'
         chain.append(dict(error_class=name if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,63}',name)else'Exception',frames=frames,reason=reason))
