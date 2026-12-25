@@ -1,6 +1,8 @@
 name: Build and Publish Collector Image
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     tags: ['v*', 'collector-v*']
@@ -43,6 +45,7 @@ jobs:
             tests/test_nautilus_view.py
 
       - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -50,6 +53,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Collector image
+        if: github.event_name != 'pull_request'
         run: |
           docker pull python@sha256:4cea12ab7d78a3312c85f8cab19b6971d4fe9704da25443986c0bc20a6678850
           SHORT_SHA="$(git rev-parse --short=8 HEAD)"
